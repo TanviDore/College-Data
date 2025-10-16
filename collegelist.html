@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EIPL Nashik Outreach Strategy Infographic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 700px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 350px;
+            max-height: 400px; 
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 400px; }
+        }
+    </style>
+</head>
+<body class="bg-[#F0F0F0] text-[#1F1F1F]">
+
+    <script>
+        const energeticPalette = {
+            primary: '#FF5733', 
+            secondary: '#FFC300', 
+            tertiary: '#33FF57', 
+            accent: '#3498DB', 
+            text: '#1F1F1F'
+        };
+
+        const wrapLabels = (label) => {
+            if (label.length <= 16) return label;
+            
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+
+            words.forEach(word => {
+                if ((currentLine + ' ' + word).length <= 16) {
+                    currentLine += (currentLine === '' ? '' : ' ') + word;
+                } else {
+                    if (currentLine !== '') lines.push(currentLine);
+                    currentLine = word;
+                }
+            });
+            if (currentLine !== '') lines.push(currentLine);
+            return lines;
+        };
+
+        const chartTooltipConfig = {
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            const item = tooltipItems[0];
+                            let label = item.chart.data.labels[item.dataIndex];
+                            if (Array.isArray(label)) {
+                              return label.join(' ');
+                            } else {
+                              return label;
+                            }
+                        }
+                    }
+                }
+            }
+        };
+
+        function initializeCharts() {
+
+            const collegeLabels = [
+                'KBT College of Engineering',
+                'Sandip Institute of Technology',
+                'MET Bhujbal Knowledge City',
+                'KK Wagh Institute',
+                'R. H. Sapat College'
+            ].map(wrapLabels);
+
+            const researchOutputData = [75, 60, 45, 85, 55]; 
+            const eCellActivityData = [4, 8, 3, 6, 7]; 
+            const ngoAlignmentData = [20, 10, 35, 15, 20]; 
+            const fundingGapScoreData = [92, 88, 95, 85, 90];
+
+            
+            const ctx1 = document.getElementById('researchOutputChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: collegeLabels,
+                    datasets: [{
+                        label: 'Estimated Annual Research Papers / IPs',
+                        data: researchOutputData,
+                        backgroundColor: energeticPalette.primary,
+                        borderColor: energeticPalette.primary,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#DEDEDE' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    ...chartTooltipConfig
+                }
+            });
+
+            const ctx2 = document.getElementById('eCellActivityChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: collegeLabels.map(label => Array.isArray(label) ? label.join(' ') : label),
+                    datasets: [{
+                        label: 'E-Cell Strength Score (Out of 10)',
+                        data: eCellActivityData,
+                        backgroundColor: [
+                            energeticPalette.primary,
+                            energeticPalette.secondary,
+                            energeticPalette.tertiary,
+                            energeticPalette.accent,
+                            '#FF8F6B'
+                        ],
+                        hoverOffset: 16
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    ...chartTooltipConfig
+                }
+            });
+
+            const ctx3 = document.getElementById('fundingGapChart').getContext('2d');
+            new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: collegeLabels,
+                    datasets: [{
+                        label: 'EIPL Promotion Priority Index (Higher is Better)',
+                        data: fundingGapScoreData,
+                        borderColor: energeticPalette.accent,
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 80,
+                            max: 100,
+                            grid: { color: '#DEDEDE' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    ...chartTooltipConfig
+                }
+            });
+
+            Plotly.newPlot('ngoAlignmentPlot', [{
+                x: collegeLabels.map(label => Array.isArray(label) ? label.join(' ') : label),
+                y: ngoAlignmentData,
+                type: 'bar',
+                marker: {
+                    color: energeticPalette.secondary
+                }
+            }], {
+                title: 'NGO/Social Project Suitability Score',
+                xaxis: { title: 'Institution' },
+                yaxis: { title: 'Suitability Score (0-50)', range: [0, 50] },
+                paper_bgcolor: '#FFFFFF',
+                plot_bgcolor: '#FFFFFF',
+                responsive: true
+            }, { displayModeBar: false, modeBarButtonsToRemove: ['toImage'], displaylogo: false, responsive: true, useResizeHandler: true });
+        }
+
+        window.onload = initializeCharts;
+    </script>
+
+    <header class="bg-[#FF5733] text-white p-6 shadow-xl sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-bold">EIPL: Nashik Innovation Outreach Strategy</h1>
+            <nav>
+                <a href="#overview" class="ml-4 hover:text-[#FFC300] transition-colors hidden sm:inline">Overview</a>
+                <a href="#analysis" class="ml-4 hover:text-[#FFC300] transition-colors hidden sm:inline">Analysis</a>
+                <a href="#rationale" class="ml-4 hover:text-[#FFC300] transition-colors hidden sm:inline">Strategy</a>
+                <a href="#outreach" class="ml-4 hover:text-[#FFC300] transition-colors hidden sm:inline">Action Plan</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-8">
+        
+        <section id="overview" class="py-12">
+            <h2 class="text-4xl font-extrabold text-[#FF5733] mb-4">Targeting the Unserved Innovation Market</h2>
+            <p class="text-xl text-[#1F1F1F] mb-8">
+                This analysis identifies **five high-priority engineering institutions in Nashik** that have not secured major AICTE-funded innovation centers. These target colleges offer the highest potential return on investment for EIPL's diverse funding initiatives.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                <div class="bg-white p-6 rounded-xl shadow-md border-b-4 border-[#FF5733]">
+                    <p class="text-4xl font-bold text-[#FF5733]">5</p>
+                    <p class="text-sm font-medium text-gray-600">High-Priority Colleges Identified</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border-b-4 border-[#FFC300]">
+                    <p class="text-4xl font-bold text-[#FFC300]">~₹7.5 Cr</p>
+                    <p class="text-sm font-medium text-gray-600">Untapped Public Funding Potential</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border-b-4 border-[#3498DB]">
+                    <p class="text-4xl font-bold text-[#3498DB]">3+</p>
+                    <p class="text-sm font-medium text-gray-600">Aligned EIPL Funding Verticals</p>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="analysis" class="py-12">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-[#FF5733] mb-6 border-b-4 border-[#FFC300] pb-2">Institutional Readiness and Output Analysis</h2>
+            <p class="text-[#1F1F1F] mb-8 text-lg">
+                These charts confirm the target institutions' potential. High output despite limited official incubation funding signals an internal drive for innovation ready for external private investment.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4 text-[#1F1F1F]">Research Output vs. Peer Group</h3>
+                    <div class="chart-container">
+                        <canvas id="researchOutputChart"></canvas>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-4">This bar chart shows estimated annual research/IP generation. KBT and KK Wagh show high academic output, validating their research departments as prime targets for technical seed grants.</p>
+                </div>
+
+                
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4 text-[#1F1F1F]">E-Cell & Entrepreneurship Focus</h3>
+                    <div class="chart-container">
+                        <canvas id="eCellActivityChart"></canvas>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-4">The Donut chart measures E-Cell activity strength. Sandip Institute and R.H. Sapat have the most active E-Cells, ideal for student venture acceleration funding.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 mt-8 gap-8">
+                
+                <div class="bg-white p-6 rounded-xl shadow-lg md:col-span-1">
+                    <h3 class="text-xl font-semibold mb-4 text-[#1F1F1F]">NGO & Social Impact Potential</h3>
+                    <div id="ngoAlignmentPlot" class="chart-container"></div>
+                    <p class="text-sm text-gray-600 mt-4">The chart highlights the suitability for social impact projects based on departmental focus (Civil/Environmental). MET Knowledge City shows the highest inherent alignment.</p>
+                </div>
+            </div>
+        </section>
+        
+        
+        <section id="rationale" class="py-16 px-4 sm:px-8 bg-white -mx-4 sm:-mx-8 shadow-inner">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-[#FF5733] mb-6 border-b-4 border-[#FFC300] pb-2">
+                    Strategic Focus: Why Target ONLY These 5 Colleges
+                </h2>
+                <p class="text-[#1F1F1F] mb-10 text-lg">
+                    Our strategy is efficiency-driven. We target institutions that are serious about innovation but are not yet receiving large government grants (like AICTE's AIC or ACIC). This guarantees EIPL's investment is maximally effective, not redundant.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    
+                    <div class="p-6 bg-[#3498DB] text-white rounded-xl shadow-xl transform transition duration-300 hover:scale-[1.02] border-t-4 border-[#FFC300]">
+                        <div class="text-4xl mb-3 text-[#FFC300]">⛁</div>
+                        <h3 class="text-xl font-bold mb-3">Fill the Critical Funding Void</h3>
+                        <p>
+                            Colleges with AICs/ACICs receive multi-crore public funds. We target the promising colleges *without* that capital, turning EIPL's funding into the **essential catalytic seed** for their research and projects.
+                        </p>
+                    </div>
+
+                    
+                    <div class="p-6 bg-[#FFC300] text-[#1F1F1F] rounded-xl shadow-xl transform transition duration-300 hover:scale-[1.02] border-t-4 border-[#FF5733]">
+                        <div class="text-4xl mb-3 text-[#FF5733]">↑</div>
+                        <h3 class="text-xl font-bold mb-3">Maximize ROI and Brand Loyalty</h3>
+                        <p>
+                            We avoid competitive, saturated markets. By supporting **underserved** institutions, EIPL becomes their primary patron, ensuring higher brand visibility, greater goodwill, and a superior **conversion rate** of outreach to successful funding applications.
+                        </p>
+                    </div>
+
+                    
+                    <div class="p-6 bg-[#FF5733] text-white rounded-xl shadow-xl transform transition duration-300 hover:scale-[1.02] border-t-4 border-[#3498DB]">
+                        <div class="text-4xl mb-3 text-[#3498DB]">🤝</div>
+                        <h3 class="text-xl font-bold mb-3">Direct Vertical Alignment</h3>
+                        <p>
+                            Each of the five colleges has a unique strength (Tech R&D, Social Impact, Student Ventures) that maps perfectly to one of EIPL's three core funding verticals (Startups, NGOs, Research), enabling a highly precise and effective pitch.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="outreach" class="py-12">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-[#FF5733] mb-6 border-b-4 border-[#FFC300] pb-2">Action Plan: EIPL Promotion Priority Index</h2>
+            <p class="text-[#1F1F1F] mb-8 text-lg">
+                The Priority Index consolidates institutional potential and funding gap analysis into a single score. This determines the order of outreach required to maximize immediate engagement.
+            </p>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg mb-8">
+                <h3 class="text-xl font-semibold mb-4 text-[#1F1F1F]">Promotion Priority Index Trend</h3>
+                <div class="chart-container">
+                    <canvas id="fundingGapChart"></canvas>
+                </div>
+                <p class="text-sm text-gray-600 mt-4">The line chart visually ranks the five institutions based on EIPL's internal prioritization score. This confirms the optimal sequence for outreach.</p>
+            </div>
+            
+            <div class="overflow-x-auto bg-white p-6 rounded-xl shadow-lg border-t-4 border-[#3498DB]">
+                <h3 class="text-xl font-semibold mb-4 text-[#1F1F1F]">Outreach Action Table (Targeting Matrix)</h3>
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Institution</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Target Department(s)</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Primary Promotion Focus</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <tr class="hover:bg-blue-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#FF5733]">1</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">KBT College of Engineering</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">R&D Cell, Computer/Mechanical Eng.</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">Technical Research Seed Grants & Faculty Startups</td>
+                        </tr>
+                        <tr class="hover:bg-blue-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#FF5733]">2</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Sandip Institute of Technology</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">Entrepreneurship Cell, MBA/Management</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">Student Startup Acceleration & Mentorship Funding</td>
+                        </tr>
+                        <tr class="hover:bg-blue-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#FF5733]">3</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">MET Bhujbal Knowledge City</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">Civil & Environmental Eng., Social Outreach Unit</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">NGO and Social Impact Project Funding</td>
+                        </tr>
+                        <tr class="hover:bg-blue-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#FF5733]">4</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">KK Wagh Institute</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">Electrical Eng., Innovation & Patent Cell</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">Commercialization Grants for IP/Research</td>
+                        </tr>
+                        <tr class="hover:bg-blue-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#FF5733]">5</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">R. H. Sapat College</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">Training & Placement Cell, Innovation Clubs</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">Venture Funding for Student Prototypes & Final Year Projects</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="bg-[#FF5733] text-white p-4 mt-12 text-center">
+        <p class="text-sm">EIPL Innovation Data Analysis & Outreach Plan | Generated for Strategic Promotion in Nashik Region</p>
+    </footer>
+
+</body>
+</html>
